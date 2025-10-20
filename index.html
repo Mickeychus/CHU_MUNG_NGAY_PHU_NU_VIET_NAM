@@ -1,0 +1,507 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Một món quà cho bạn!</title>
+    
+    <style>
+        @import url('https://fonts.googleapis.com/css2?family=Dancing+Script:wght@700&family=Quicksand:wght@400;600&display=swap');
+
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: 'Quicksand', sans-serif;
+            height: 100vh;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            overflow: hidden;
+            background: linear-gradient(135deg, #fdfcfb 0%, #fce4ec 100%);
+            transition: background 1.5s ease;
+        }
+
+        /* --- 1. NÚT NHẠC --- */
+        #music-toggle {
+            position: fixed;
+            top: 15px;
+            right: 15px;
+            width: 40px;
+            height: 40px;
+            background: rgba(255, 255, 255, 0.3);
+            border-radius: 50%;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            font-size: 20px;
+            cursor: pointer;
+            z-index: 2000;
+            backdrop-filter: blur(5px);
+            color: #555;
+        }
+
+        /* --- 2. CẢNH HỘP QUÀ (GIAI ĐOẠN 1) --- */
+        #gift-scene {
+            position: absolute;
+            width: 100%;
+            height: 100%;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            flex-direction: column;
+            opacity: 1;
+            transition: opacity 1s ease;
+            z-index: 100;
+        }
+        body.garden-active #gift-scene {
+            opacity: 0;
+            pointer-events: none;
+        }
+        
+        .prompt-text-gift {
+            font-family: 'Dancing Script', cursive;
+            font-size: 1.9em;
+            color: #ad1457;
+            text-shadow: 0 2px 5px rgba(255,255,255,0.5);
+            animation: pulse-gift 2s infinite;
+            margin-bottom: 80px;
+            transition: opacity 0.5s ease;
+        }
+        @keyframes pulse-gift { 0%, 100% { transform: scale(1); } 50% { transform: scale(1.05); } }
+        
+        body.garden-active .prompt-text-gift { opacity: 0; }
+
+        .gift-box {
+            position: relative;
+            width: 200px;
+            height: 160px;
+            cursor: pointer;
+            transition: all 0.5s ease;
+        }
+        .gift-base {
+            width: 100%; height: 100%; background: #e91e63;
+            border-radius: 5px; box-shadow: 0 10px 20px rgba(0,0,0,0.2);
+            position: absolute; bottom: 0;
+        }
+        .gift-base::before {
+            content: ''; position: absolute; width: 40px; height: 100%;
+            background: #f8bbd0; left: 50%; transform: translateX(-50%);
+        }
+        .gift-lid {
+            width: 220px; height: 50px; background: #d81b60;
+            position: absolute; top: -50px; left: -10px;
+            border-radius: 5px; box-shadow: 0 5px 15px rgba(0,0,0,0.2);
+            transition: all 0.5s cubic-bezier(0.68, -0.55, 0.27, 1.55);
+            z-index: 10;
+        }
+        .gift-lid::before {
+            content: ''; position: absolute; width: 100%; height: 40px;
+            background: #f8bbd0; top: 50%; transform: translateY(-50%);
+        }
+        .bow { position: absolute; top: -40px; left: 50%; transform: translateX(-50%); }
+        .bow-left, .bow-right {
+            width: 40px; height: 60px; background: #f48fb1;
+            border: 3px solid #f8bbd0; border-radius: 50%;
+            position: absolute;
+        }
+        .bow-left { transform: rotate(-45deg); left: -35px; }
+        .bow-right { transform: rotate(45deg); left: -5px; }
+
+        body.garden-active .gift-box { transform: translateY(20px) scale(0.9); }
+        body.garden-active .gift-lid { transform: translateY(-300px) rotate(30deg); opacity: 0; }
+
+        /* --- 3. HIỆU ỨNG "CƠN SÓNG" --- */
+        #particle-container {
+            position: fixed;
+            top: 0; left: 0;
+            width: 100%; height: 100%;
+            z-index: 110;
+            pointer-events: none;
+        }
+        .particle {
+            position: absolute;
+            bottom: 40%;
+            left: 50%;
+            opacity: 0;
+            animation: wave 2s ease-out forwards;
+        }
+        @keyframes wave {
+            0% { opacity: 1; transform: translate(0, 0) scale(1) rotate(0); }
+            100% { opacity: 0; transform: translate(var(--x-end), var(--y-end)) scale(0.5) rotate(360deg); }
+        }
+
+        /* --- 4. CẢNH KHU VƯỜN (GIAI ĐOẠN 2) --- */
+        #garden-scene {
+            position: absolute;
+            width: 100%;
+            max-width: 420px;
+            height: 100vh;
+            max-height: 800px;
+            border-radius: 20px;
+            box-shadow: 0 0 30px rgba(255, 105, 180, 0.3);
+            overflow: hidden;
+            opacity: 0;
+            z-index: 90;
+            transition: opacity 1.5s ease 1s; 
+            pointer-events: none;
+        }
+        body.garden-active #garden-scene {
+            opacity: 1;
+        }
+
+        /* Cánh hoa rơi (Nền) */
+        #petal-container {
+            position: absolute; top: 0; left: 0;
+            width: 100%; height: 100%;
+            overflow: hidden; pointer-events: none;
+            transition: opacity 2s ease; /* (MỚI) Thêm transition */
+        }
+        .petal-bg {
+            position: absolute; top: -10%;
+            width: 15px; height: 15px;
+            background: #ffb6c1; border-radius: 0% 50% 50% 50%;
+            opacity: 0.7; animation: fall linear;
+        }
+        @keyframes fall {
+            to { transform: translateY(110vh) rotate(600deg); opacity: 0; }
+        }
+
+        /* Vườn hoa sticker (Tiền cảnh) */
+        #flower-sticker-container {
+            position: absolute;
+            top: 0; left: 0;
+            width: 100%; height: 100%;
+            pointer-events: none;
+            transition: opacity 2s ease; /* (MỚI) Thêm transition */
+        }
+        .flower-sticker {
+            position: absolute;
+            opacity: 0;
+            transform-origin: bottom center;
+            animation: sway 5s infinite ease-in-out, fadeIn 1s ease forwards;
+        }
+        @keyframes sway {
+            0%, 100% { transform: rotate(4deg); }
+            50% { transform: rotate(-4deg); }
+        }
+        @keyframes fadeIn {
+            to { opacity: 0.8; }
+        }
+
+        /* --- 5. CÁC HỘP THOẠI LỜI CHÚC --- */
+        .message-box {
+            position: absolute;
+            width: 90%;
+            left: 50%;
+            top: 50%;
+            opacity: 0;
+            transform: translate(-50%, -50%) scale(0.8);
+            padding: 25px;
+            background: rgba(255, 255, 255, 0.9);
+            backdrop-filter: blur(10px);
+            border-radius: 15px;
+            border: 1px solid rgba(255, 255, 255, 1);
+            box-shadow: 0 5px 25px rgba(0, 0, 0, 0.1);
+            color: #333;
+            z-index: 10;
+            text-align: center;
+            transition: all 0.5s cubic-bezier(0.175, 0.885, 0.32, 1.275);
+            pointer-events: none;
+        }
+        .message-box.is-visible {
+            opacity: 1;
+            transform: translate(-50%, -50%) scale(1);
+        }
+        
+        .message-box h3 {
+            font-family: 'Dancing Script', cursive;
+            font-size: 2em;
+            color: #c2185b;
+            margin-bottom: 10px;
+        }
+        .message-box p {
+            font-size: 1.15em;
+            line-height: 1.6;
+        }
+        
+        /* --- 6. (MỚI) DÒNG CHỮ KẾT THÚC --- */
+        #final-text {
+            position: absolute;
+            top: 50%;
+            left: 50%;
+            transform: translate(-50%, -50%);
+            z-index: 8;
+            opacity: 0; /* Ẩn ban đầu */
+            transition: opacity 2s ease 1s; /* Hiện ra sau 1s */
+            pointer-events: none;
+        }
+        .final-line {
+            font-family: 'Dancing Script', cursive;
+            font-size: 3.1em; /* Kích thước to */
+            text-align: center;
+            color: #c2185b;
+            text-shadow: 0 2px 10px rgba(255, 255, 255, 0.7);
+            
+            /* Hiệu ứng lấp lánh */
+            background: linear-gradient(90deg, #ad1457, #ffffff, #ad1457);
+            background-size: 200% auto;
+            color: transparent;
+            -webkit-background-clip: text;
+            background-clip: text;
+            animation: shimmer 3s linear infinite;
+        }
+        @keyframes shimmer {
+            to { background-position: -200% center; }
+        }
+
+        /* --- 7. CHỮ KÝ --- */
+        .signature {
+            position: absolute;
+            bottom: 5%;
+            left: 50%;
+            transform: translateX(-50%);
+            font-family: 'Dancing Script', cursive;
+            font-size: 2.2em;
+            color: #555;
+            text-shadow: 0 2px 5px rgba(0, 0, 0, 0.1);
+            text-align: center;
+            opacity: 0;
+            transition: all 1.5s ease 1s; /* (THAY ĐỔI) Sẽ hiện cùng lúc với chữ kết */
+            z-index: 5;
+        }
+        
+        /* (MỚI) KÍCH HOẠT CẢNH CUỐI CÙNG */
+        body.final-scene-active #flower-sticker-container,
+        body.final-scene-active #petal-container {
+            opacity: 0; /* Mờ đi toàn bộ hoa */
+        }
+        body.final-scene-active #final-text,
+        body.final-scene-active #signature {
+            opacity: 1; /* Hiện ra chữ kết và chữ ký */
+        }
+        
+    </style>
+    </head>
+<body>
+
+    <div id="music-toggle">🔇</div>
+    <audio id="background-music" src="music.mp3" loop preload="auto"></audio>
+
+    <div id="particle-container"></div>
+
+    <div id="gift-scene">
+        <div class="prompt-text-gift">
+            Một món quà nhỏ, gửi ngàn yêu thương...
+        </div>
+        
+        <div class="gift-box" id="giftBox">
+            <div class="gift-lid">
+                <div class="bow">
+                    <div class="bow-left"></div>
+                    <div class="bow-right"></div>
+                </div>
+            </div>
+            <div class="gift-base"></div>
+        </div>
+    </div>
+
+    <div id="garden-scene">
+        
+        <div id="petal-container"></div>
+        <div id="flower-sticker-container"></div>
+
+        <div class="message-box" id="message-1">
+            <h3>Mở ra thế giới...</h3>
+            <p>...của sự ân cần và biết ơn vô hạn mà con/cháu/em xin gửi đến Bà, Mẹ, Già, Dì và các Chị.</p>
+        </div>
+        <div class="message-box" id="message-2">
+            <h3>Lời Cảm Ơn</h3>
+            <p>Cảm ơn vì tất cả những hy sinh thầm lặng và tình yêu thương vô điều kiện đã nuôi dưỡng chúng con.</p>
+        </div>
+        <div class="message-box" id="message-3">
+            <h3>Thay lời muốn nói</h3>
+            <p>Con/em chúc Bà, Mẹ, Già, Dì và các Chị của ĐẠi Gia Đình mình 20/10 luôn xinh đẹp, mạnh khoẻ, bình an và ngập tràn hạnh phúc! </p>
+        </div>
+
+        <div id="final-text">
+            <div class="final-line">CHÚC MỪNG NHỮNG NGƯỜI PHỤ NỮ</div>
+            <div class="final-line">CỦA ĐẠI GIA ĐÌNH</div>
+        </div>
+
+        <div class="signature" id="signature">
+            Yêu thương
+            <span></span>
+        </div>
+    </div>
+
+    <script>
+        document.addEventListener('DOMContentLoaded', function() {
+
+            // --- KHAI BÁO BIẾN ---
+            const body = document.body;
+            const giftBox = document.getElementById('giftBox');
+            const particleContainer = document.getElementById('particle-container');
+            const music = document.getElementById('background-music');
+            const musicToggle = document.getElementById('music-toggle');
+            
+            const gardenScene = document.getElementById('garden-scene');
+            const petalContainer = document.getElementById('petal-container');
+            const signature = document.getElementById('signature');
+            
+            const messageQueue = ['message-1', 'message-2', 'message-3'];
+            let currentMessageIndex = 0;
+
+            let isGiftOpen = false;
+            let isMusicPlaying = false;
+            const particleCount = 150; // "Cơn Sóng" sticker
+            const petalCount = 30; // Cánh hoa rơi nền
+            const flowerStickerCount = 200; // Hoa phủ kín
+
+            // --- HÀNH ĐỘNG 1: NHẤN MỞ QUÀ ---
+            if (giftBox) {
+                giftBox.addEventListener('click', function() {
+                    if (isGiftOpen) return;
+                    isGiftOpen = true;
+
+                    body.classList.add('garden-active');
+                    if (music) {
+                        music.play().catch(e => console.error("Lỗi phát nhạc:", e));
+                        if (musicToggle) musicToggle.innerHTML = '🔈';
+                        isMusicPlaying = true;
+                    }
+
+                    createWaveParticles();
+                    
+                    setTimeout(createFallingPetals, 1500);
+                    setTimeout(populateGarden, 1500);
+                    
+                    setTimeout(autoShowMessages, 3000);
+                });
+            }
+
+            // --- (MỚI) TỰ ĐỘNG HIỆN LỜI NHẮN ---
+            function autoShowMessages() {
+                if (currentMessageIndex >= messageQueue.length) {
+                    // (THAY ĐỔI) Đã hết lời nhắn, kích hoạt cảnh cuối
+                    body.classList.add('final-scene-active');
+                    return;
+                }
+                
+                const messageId = messageQueue[currentMessageIndex];
+                const message = document.getElementById(messageId);
+                
+                if (message) message.classList.add('is-visible');
+                
+                currentMessageIndex++;
+
+                setTimeout(() => {
+                    if (message) message.classList.remove('is-visible');
+                    
+                    setTimeout(autoShowMessages, 1000);
+                    
+                }, 5000); // 5 giây để đọc
+            }
+
+            // --- TẮT/MỞ NHẠC ---
+            if (musicToggle) {
+                musicToggle.addEventListener('click', function(event) {
+                    event.stopPropagation();
+                    if (!music) return;
+                    if (isMusicPlaying) {
+                        music.pause();
+                        musicToggle.innerHTML = '🔇';
+                    } else {
+                        music.play().catch(e => console.error("Lỗi phát nhạc:", e));
+                        musicToggle.innerHTML = '🔈';
+                    }
+                    isMusicPlaying = !isMusicPlaying;
+                });
+            }
+
+            // --- HÀM HỖ TRỢ: TẠO "CƠN SÓNG" STICKER ---
+            function createWaveParticles() {
+                if (!particleContainer) return;
+                const symbols = ['🌸', '🌺', '🌻', '🌷', '🌹', '🌼'];
+                for (let i = 0; i < particleCount; i++) {
+                    const particle = document.createElement('div');
+                    particle.classList.add('particle');
+                    particle.innerHTML = symbols[Math.floor(Math.random() * symbols.length)];
+                    particle.style.fontSize = (Math.random() * 20 + 20) + 'px';
+                    const x = (Math.random() - 0.5) * 800;
+                    const y = (Math.random() * -800) - 200;
+                    particle.style.setProperty('--x-end', x + 'px');
+                    particle.style.setProperty('--y-end', y + 'px');
+                    particle.style.animationDelay = Math.random() * 0.5 + 's';
+                    particleContainer.appendChild(particle);
+                    setTimeout(() => particle.remove(), 2500);
+                }
+            }
+            
+            // --- HÀM HỖ TRỢ: TẠO CÁNH HOA RƠI (Nền) ---
+            function createFallingPetals() {
+                if (!petalContainer) return;
+                for (let i = 0; i < petalCount; i++) {
+                    const petal = document.createElement('div');
+                    petal.classList.add('petal-bg');
+                    petal.style.left = Math.random() * 100 + 'vw';
+                    petal.style.animationDuration = (Math.random() * 5 + 8) + 's';
+                    petal.style.animationDelay = Math.random() * 7 + 's';
+                    petal.style.transform = 'rotate(' + Math.random() * 360 + 'deg)';
+                    petalContainer.appendChild(petal);
+                }
+            }
+            
+            // --- HÀM HỖ TRỢ: PHỦ KÍN VƯỜN HOA STICKER (Tiền cảnh) ---
+            function populateGarden() {
+                const stickerContainer = document.getElementById('flower-sticker-container');
+                if (!stickerContainer) return;
+                
+                const symbols = ['🌸', '🌺', '🌻', '🌷', '🌹', '🌼'];
+                const usedPositions = [];
+                const minDistance = 7; 
+
+                for (let i = 0; i < flowerStickerCount; i++) {
+                    const sticker = document.createElement('div');
+                    sticker.classList.add('flower-sticker');
+                    sticker.innerHTML = symbols[Math.floor(Math.random() * symbols.length)];
+                    
+                    let newTop, newLeft;
+                    let attempts = 0;
+
+                    do {
+                        newTop = Math.random() * 90;
+                        newLeft = Math.random() * 90;
+                        let tooClose = false;
+                        for (const pos of usedPositions) {
+                            const distanceX = Math.abs(newLeft - pos.left);
+                            const distanceY = Math.abs(newTop - pos.top);
+                            if (distanceX < minDistance && distanceY < minDistance) {
+                                tooClose = true;
+                                break;
+                            }
+                        }
+                        if (!tooClose) {
+                            usedPositions.push({top: newTop, left: newLeft});
+                            break;
+                        }
+                        attempts++;
+                    } while (attempts < 100);
+
+                    sticker.style.top = newTop + '%';
+                    sticker.style.left = newLeft + '%';
+                    sticker.style.fontSize = (Math.random() * 25 + 40) + 'px';
+                    sticker.style.transform = 'rotate(' + (Math.random() * 60 - 30) + 'deg)';
+                    sticker.style.animationDelay = (Math.random() * -5) + 's';
+                    sticker.style.animation = 'sway 5s infinite ease-in-out ' + (Math.random() * -5) + 's, fadeIn 1s ease 0.5s forwards';
+                    
+                    stickerContainer.appendChild(sticker);
+                }
+            }
+        });
+    </script>
+    </body>
+</html>
